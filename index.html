@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Makanan</title>
+
+  <!-- Bootstrap 5 CSS via CDN -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    crossorigin="anonymous"
+  />
+  <!-- Bootstrap icons for light iconography -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.4/font/bootstrap-icons.css"
+  />
+  <style>
+    /* Sedikit padding atas agar tidak menempel di status bar HP */
+    body {
+      padding-top: 1rem;
+      /* whole page background color for subtle contrast */
+      background-color: #f8f9fa;
+    }
+
+    /* card wrapper to mimic app screen */
+    .order-card {
+      padding: 1.5rem;
+    }
+
+    header.screen-header {
+      background-color: #2e7d32; /* green tone */
+      color: #fff;
+      padding: 1rem 0;
+      border-radius: 0.75rem 0.75rem 0 0;
+      font-weight: 600;
+    }
+
+    .btn-submit {
+      background-color: #2e7d32;
+      border-color: #2e7d32;
+    }
+    .btn-submit:hover {
+      background-color: #27632a;
+      border-color: #27632a;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+  <div class="container">
+    <div class="order-card">
+      <div class="mb-4">
+        <div class="note-text" style="font-size:0.9rem; background:#f1f1f1; padding:1rem; border-radius:.5rem;">
+          <strong>!!BACA SEBELUM PESAN!!</strong><br/><br/>
+         <strong>Sementara hanya menerima pesanan dari jam 14.00 -16.00, untuk pesanan diluar jam tersebut akan otomatis di cancel atau tidak diproses</strong><br/><br/>untuk memudahkan penulisan pesanan, gunakan kode berikut :
+
+          <br><br>
+          Untuk menu Paket ditulis dengan kode PKT,<br/>
+          Untuk Non Paket ditulis dengan kode NP,<br/>
+          Untuk pilihan menu :<br/>
+          Paha atas = PA<br/>
+          Paha bawah = PB<br/>
+          Dada = DD<br/>
+          Sayap = SY<br/>
+          Telur = TD<br/>
+          Tahu Tempe = TT<br/>
+          <br/>
+          EXT :<br/>
+          Tempe = TP<br/>
+          Tahu = TH<br/>
+          Jukut = JK<br/>
+          Terong = TG<br/>
+          Kol = KG<br/>
+          Sambal Ijo = SI<br/>
+          Sambal Bawang = SB<br/>
+          <br/>
+
+          Note :<br/>
+          *Ati ampela & kulit hanya bisa di order di outlet<br/>
+          ** Untuk sambel bawang karena stok limit jika habis otomatis di ganti sambel ijo<br/>
+          ***Nasi Daun Jeruk tidak selalu ready, hanya bisa di pesan di outlet saat stock ada<br/>
+          ****Jika bagian ayam yang di pesan habis, maka akan diganti dengan bagian lain yang tersedia tanpa pemberitahuan terlebih dahulu<br/>
+          Untuk Tambahan ditulis dengan kode EXT<br/>
+          <br/>
+          Contoh Pesanan :<br/>
+          PKT PA 1<br/>
+          PKT SY 2<br/>
+          NP DD 2<br/>
+          EXT SI 2<br/>
+          EXT JK 1<br/>
+          EXT TP 2<br/>
+          EXT TH 2<br/>
+        </div>
+      </div>
+
+    <!-- Alert placeholder -->
+    <div id="alertPlaceholder"></div>
+
+    <!-- Form input -->
+    <!-- use POST for /formResponse; we'll keep hidden fields for entries -->
+    <form id="orderForm" novalidate method="POST">
+      <!-- tombol utama kini hanya membuka modal konfirmasi -->
+      <div class="mb-3 text-center">
+        <img src="Menu.jpeg" alt="Menu" class="img-fluid rounded mb-3" />
+      </div>
+      <div class="mb-3">
+        <label for="nameInput" class="form-label">Nama Pemesan</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+          <input
+            type="text"
+            class="form-control"
+            id="nameInput"
+            required
+            placeholder="Masukkan nama Anda"
+          />
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="orderInput" class="form-label">Pesanan</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+          <textarea
+            class="form-control"
+            id="orderInput"
+            rows="3"
+            required
+            placeholder="Tulis pesanan Anda"
+          ></textarea>
+        </div>
+        <div class="mt-2">
+          <button type="button" id="calcBtn" class="btn btn-sm btn-secondary">Hitung Total</button>
+        </div>
+        <pre id="calcResult" class="mt-2" style="background:#eef; padding:.75rem; border-radius:.5rem; display:none;"></pre>
+      </div>
+
+      <div class="mb-3">
+        <label for="noteInput" class="form-label">Catatan (opsional)</label>
+        <textarea
+          class="form-control"
+          id="noteInput"
+          rows="2"
+          placeholder="Catatan tambahan"
+        ></textarea>
+      </div>
+      <div class="mb-3 text-center">
+        <button type="button" id="openConfirm" class="btn btn-submit btn-lg w-100">Pesan Sekarang</button>
+      </div>
+
+      <!-- direct submit button removed; modal handles final send -->
+      <!-- hidden fields for direct submission -->
+      <input type="hidden" name="entry.1756210992" id="hiddenName" />
+      <input type="hidden" name="entry.794602475" id="hiddenOrder" />
+      <input type="hidden" name="entry.1229878423" id="hiddenNote" />
+      <input type="hidden" name="entry.39066530" id="hiddenTotal" />
+    </form>
+    <div class="mt-3 text-center">
+      <small class="text-muted">Pastikan pesanan benar, kesalahan pesanan karena kesalahan tulis bukan tanggung jawab kami</small>
+    </div>
+    <!-- modal konfirmasi dengan QRIS dan WA link -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmModalLabel">Konfirmasi Pembayaran</h5>
+           
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="Qris.jpeg" alt="QRIS" class="img-fluid mb-3" />
+             <p class="text-danger">Pastikan harga sudah benar, simpan bukti Pembayaran lalu kirimkan saat whatsapp terbuka</p>
+            <p>Total bayar: <span id="modalTotal">0</span></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="modalSubmit" class="btn btn-primary">Sudah Bayar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div> <!-- /.order-card -->
+  </div>
+
+  <!-- Bootstrap 5 JS (bundle includes Popper) via CDN -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- Custom script -->
+  <script>
+    // price tables for calculation
+    const priceMap = {
+      'PKT PA': 15000,
+      'PKT PB': 15000,
+      'PKT DD': 15000,
+      'PKT SY': 15000,
+      'PKT ATI': 13000,
+      'PKT KL': 13000,
+      'PKT TD': 11000,
+      'PKT TT': 11000,
+      'NP PA': 11000,
+      'NP PB': 11000,
+      'NP DD': 11000,
+      'NP SY': 11000,
+      'NP TD': 7000,
+      'NP TG': 3000,
+      'NP KG': 3000,
+      'NP JK': 4000,
+      'NP NP': 4000,
+      'EXT SI': 3000,
+      'EXT SB': 3000,
+      'EXT TP': 1000,
+      'EXT TH': 1000,
+      'EXT JK': 4000,
+      'EXT TG': 3000,
+      'EXT KG': 3000,
+    };
+
+    function calculateTotal() {
+      const orderText = document.getElementById('orderInput').value.trim();
+      const resultEl = document.getElementById('calcResult');
+      let total = 0;
+      let lines = orderText ? orderText.split(/\r?\n/) : [];
+      let details = [];
+
+      lines.forEach(line => {
+        const parts = line.trim().split(/\s+/);
+        if (parts.length >= 3) {
+          const code = parts.slice(0, 2).join(' ');
+          const qty = parseInt(parts[2], 10) || 0;
+          const price = priceMap[code];
+          if (price !== undefined && qty > 0) {
+            const lineTotal = price * qty;
+            total += lineTotal;
+            details.push(`${code} ${qty} = ${lineTotal.toLocaleString()}`);
+          } else {
+            details.push(`${line} (tidak dikenali)`);
+          }
+        } else if (line.length > 0) {
+          details.push(`${line} (format salah)`);
+        }
+      });
+
+      if (details.length === 0) {
+        resultEl.textContent = 'Tidak ada pesanan valid.';
+      } else {
+        resultEl.textContent = details.join('\n') +
+          '\n------------------------\nTOTAL = ' + total.toLocaleString();
+      }
+      resultEl.style.display = 'block';
+      document.getElementById('hiddenTotal').value = total.toLocaleString();
+      return total;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const btn = document.getElementById('calcBtn');
+      if (btn) btn.addEventListener('click', calculateTotal);
+
+      // prepare modal trigger
+      const openBtn = document.getElementById('openConfirm');
+      if (openBtn) {
+        openBtn.addEventListener('click', function () {
+          // validate before showing modal
+          const nameVal = document.getElementById('nameInput').value.trim();
+          const orderVal = document.getElementById('orderInput').value.trim();
+          const alertPlaceholder = document.getElementById('alertPlaceholder');
+          alertPlaceholder.innerHTML = '';
+          if (!nameVal || !orderVal) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger';
+            alertDiv.role = 'alert';
+            alertDiv.textContent = 'Nama dan pesanan wajib diisi.';
+            alertPlaceholder.appendChild(alertDiv);
+            return;
+          }
+          // ensure total is calculated
+          calculateTotal();
+          // show total in modal
+          const t = document.getElementById('hiddenTotal').value || '0';
+          document.getElementById('modalTotal').textContent = t;
+          // show bootstrap modal
+          const modalEl = document.getElementById('confirmModal');
+          const modal = new bootstrap.Modal(modalEl);
+          modal.show();
+        });
+      }
+      // modal submit behaviour: combine previous submit + proof send
+      const modalSubmit = document.getElementById('modalSubmit');
+      if (modalSubmit) {
+        modalSubmit.addEventListener('click', function () {
+          const nameEl = document.getElementById('nameInput');
+          const orderEl = document.getElementById('orderInput');
+          const noteEl = document.getElementById('noteInput');
+          const alertPlaceholder = document.getElementById('alertPlaceholder');
+
+          alertPlaceholder.innerHTML = '';
+
+          const name = nameEl.value.trim();
+          const order = orderEl.value.trim();
+          const note = noteEl.value.trim();
+          const total = document.getElementById('hiddenTotal').value;
+
+          if (!name || !order) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger';
+            alertDiv.textContent = 'Nama dan pesanan wajib diisi.';
+            alertPlaceholder.appendChild(alertDiv);
+            return;
+          }
+
+          const formURL =
+            'https://docs.google.com/forms/d/e/1FAIpQLSceaYNjewOa6lWgeab7Zo-pkJ7WUBnox9C8DQ3HX9lh8E5IeQ/formResponse';
+
+          const formData = new FormData();
+          formData.append('entry.1756210992', name);
+          formData.append('entry.794602475', order);
+          formData.append('entry.1229878423', note);
+          formData.append('entry.39066530', total);
+
+          fetch(formURL, { method: 'POST', mode: 'no-cors', body: formData });
+
+          // send WA proof message
+          const now = new Date();
+          const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+          const formattedTotal = total.replace(/,/g, '.');
+          const waText = encodeURIComponent(`!!JANGAN UBAH PESAN INI!! Pesanan pada jam ${time} dengan Nama ${name}, total ${formattedTotal}`);
+          const waUrl = `https://wa.me/62882007448066?text=${waText}`;
+          window.open(waUrl,'_blank');
+        });
+      }
+    });
+
+    // note: form submission is handled by modalSubmit click
+  </script>
+</body>
+</html>

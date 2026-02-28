@@ -31,11 +31,29 @@
     }
 
     header.screen-header {
-      background-color: #2e7d32; /* green tone */
+      /* span entire viewport regardless of container padding */
+      position: relative;
+      left: 50%;
+      right: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      width: 100vw;
+      background-color: transparent;
       color: #fff;
-      padding: 1rem 0;
-      border-radius: 0.75rem 0.75rem 0 0;
+      padding: 0;
+      border-radius: 0; /* flush edges full width */
       font-weight: 600;
+      text-align: center;
+      overflow: hidden;
+    }
+    header.screen-header img {
+      display: block;
+      width: 100vw;
+      max-width: none;
+      height: auto;
+      /* optionally limit height if needed */
+      max-height: 120px;
+      object-fit: cover;
     }
 
     .btn-submit {
@@ -46,55 +64,67 @@
       background-color: #27632a;
       border-color: #27632a;
     }
+
+
+    
   </style>
 </head>
 <body class="bg-light">
 
+  <header class="screen-header">
+    <img src="Header.jpeg" alt="Header" />
+  </header>
   <div class="container">
     <div class="order-card">
       <div class="mb-4">
         <div class="note-text" style="font-size:0.9rem; background:#f1f1f1; padding:1rem; border-radius:.5rem;">
-          <strong>!!BACA SEBELUM PESAN!!</strong><br/><br/>
-         <strong>Sementara hanya menerima pesanan dari jam 14.00 -16.00, untuk pesanan diluar jam tersebut akan otomatis di cancel atau tidak diproses</strong><br/><br/>untuk memudahkan penulisan pesanan, gunakan kode berikut :
+          <div class="text-center mb-2"><strong>‼️ HARAP DIBACA SEBELUM PESAN ‼️</strong></div>
+          <div class="text-center mb-1"><strong>Sementara hanya menerima pesanan dari jam 10.00 - 15.30 WIB, pesanan diluar jam tersebut tidak akan kami proses.</strong></div>
 
-          <br><br>
-          Untuk menu Paket ditulis dengan kode PKT,<br/>
-          Untuk Non Paket ditulis dengan kode NP,<br/>
-          Untuk pilihan menu :<br/>
-          Paha atas = PA<br/>
-          Paha bawah = PB<br/>
-          Dada = DD<br/>
-          Sayap = SY<br/>
-          Telur = TD<br/>
-          Tahu Tempe = TT<br/>
-          <br/>
-          EXT :<br/>
-          Tempe = TP<br/>
-          Tahu = TH<br/>
-          Jukut = JK<br/>
-          Terong = TG<br/>
-          Kol = KG<br/>
-          Sambal Ijo = SI<br/>
-          Sambal Bawang = SB<br/>
-          <br/>
+          <h6 class="mb-1">FORMAT KODE MENU</h6>
+          <ul class="mb-2">
+            <li><strong>PKT</strong> → Menu Paket</li>
+            <li><strong>NP</strong> → Menu Non Paket</li>
+            <li><strong>EXT</strong> → Tambahan / Extra</li>
+          </ul>
 
-          Note :<br/>
-          *Ati ampela & kulit hanya bisa di order di outlet<br/>
-          ** Untuk sambel bawang karena stok limit jika habis otomatis di ganti sambel ijo<br/>
-          ***Nasi Daun Jeruk tidak selalu ready, hanya bisa di pesan di outlet saat stock ada<br/>
-          ****Jika bagian ayam yang di pesan habis, maka akan diganti dengan bagian lain yang tersedia tanpa pemberitahuan terlebih dahulu<br/>
-          Untuk Tambahan ditulis dengan kode EXT<br/>
-          <br/>
-          Contoh Pesanan :<br/>
-          PKT PA 1<br/>
-          PKT SY 2<br/>
-          NP DD 2<br/>
-          EXT SI 2<br/>
-          EXT JK 1<br/>
-          EXT TP 2<br/>
-          EXT TH 2<br/>
-        </div>
-      </div>
+          <h6 class="mb-1">KODE PILIHAN MENU</h6>
+          <ul class="mb-2">
+            <li><strong>PA</strong> = Paha Atas</li>
+            <li><strong>PB</strong> = Paha Bawah</li>
+            <li><strong>DD</strong> = Dada</li>
+            <li><strong>SY</strong> = Sayap</li>
+            <li><strong>TD</strong> = Telur Dadar</li>
+            <li><strong>TT</strong> = Tahu Tempe</li>
+          </ul>
+
+          <h6 class="mb-1">KODE TAMBAHAN (EXT)</h6>
+          <ul class="mb-2">
+            <li><strong>TP</strong> = Tempe</li>
+            <li><strong>TH</strong> = Tahu</li>
+            <li><strong>JK</strong> = Jukut</li>
+            <li><strong>TG</strong> = Terong</li>
+            <li><strong>KG</strong> = Kol</li>
+            <li><strong>SI</strong> = Sambal Ijo</li>
+            <li><strong>SB</strong> = Sambal Bawang</li>
+          </ul>
+
+          <h6 class="mb-1">CATATAN PENTING</h6>
+          <ul class="mb-2">
+            <li>Ati ampela & kulit hanya bisa dipesan langsung di outlet.</li>
+            <li>Sambal bawang stok terbatas; jika habis otomatis diganti sambal ijo.</li>
+            <li>Nasi daun jeruk tidak selalu tersedia; hanya bisa dipesan di outlet saat stok ada.</li>
+          </ul>
+
+        <strong> <h6 class="mb-3">CONTOH PENULISAN PESANAN</h6>
+          <pre class="mb-0" style="background:transparent; border:none; padding:0;">PKT PA 1
+PKT SY 2
+NP DD 2
+EXT SI 1
+EXT JK 1
+EXT TP 2
+EXT TH 2</pre>
+        </div></strong>
 
     <!-- Alert placeholder -->
     <div id="alertPlaceholder"></div>
@@ -102,10 +132,9 @@
     <!-- Form input -->
     <!-- use POST for /formResponse; we'll keep hidden fields for entries -->
     <form id="orderForm" novalidate method="POST">
-      <!-- tombol utama kini hanya membuka modal konfirmasi -->
-      <div class="mb-3 text-center">
-        <img src="Menu.jpeg" alt="Menu" class="img-fluid rounded mb-3" />
-      </div>
+    <div class="mb-3 text-center ">
+      <button type="button" class="btn btn-submit btn-sm text-white" data-bs-toggle="modal" data-bs-target="#menuModal">📋 Lihat Menu</button>
+    </div>
       <div class="mb-3">
         <label for="nameInput" class="form-label">Nama Pemesan</label>
         <div class="input-group">
@@ -121,19 +150,27 @@
       </div>
 
       <div class="mb-3">
-        <label for="orderInput" class="form-label">Pesanan</label>
-        <div class="input-group">
-          <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
-          <textarea
-            class="form-control"
-            id="orderInput"
-            rows="3"
-            required
-            placeholder="Tulis pesanan Anda"
-          ></textarea>
-        </div>
+       <label for="orderInput" class="form-label">Pesanan</label>
+<div class="input-group">
+  <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+  <textarea
+    class="form-control"
+    id="orderInput"
+    rows="4"
+    required
+    autocapitalize="characters"
+    spellcheck="false"
+    placeholder="Contoh:
+PKT PA 1
+NP DD 2
+EXT SI 1"
+  ></textarea>
+</div>
+<small id="orderHelp" class="form-text text-muted">
+  Format: <strong>PKT/NP/EXT</strong> + <strong>KODE</strong> + <strong>JUMLAH</strong>
+</small>
         <div class="mt-2">
-          <button type="button" id="calcBtn" class="btn btn-sm btn-secondary">Hitung Total</button>
+          <button type="button" id="calcBtn" class="btn btn-sm btn-primary">Hitung Total</button>
         </div>
         <pre id="calcResult" class="mt-2" style="background:#eef; padding:.75rem; border-radius:.5rem; display:none;"></pre>
       </div>
@@ -147,8 +184,11 @@
           placeholder="Catatan tambahan"
         ></textarea>
       </div>
+      <div class="mt-3 text-center">
+      <small class="text-muted">Pastikan pesanan benar, kesalahan pesanan karena kesalahan tulis bukan tanggung jawab kami</small>
+    </div>
       <div class="mb-3 text-center">
-        <button type="button" id="openConfirm" class="btn btn-submit btn-lg w-100">Pesan Sekarang</button>
+        <button type="button" id="openConfirm" class="btn btn-submit btn-lg w-100 text-white">Pesan Sekarang</button>
       </div>
 
       <!-- direct submit button removed; modal handles final send -->
@@ -158,9 +198,25 @@
       <input type="hidden" name="entry.1229878423" id="hiddenNote" />
       <input type="hidden" name="entry.39066530" id="hiddenTotal" />
     </form>
-    <div class="mt-3 text-center">
-      <small class="text-muted">Pastikan pesanan benar, kesalahan pesanan karena kesalahan tulis bukan tanggung jawab kami</small>
+    
+    <!-- modal menu dengan gambar -->
+    <div class="modal fade" id="menuModal" tabindex="-1" aria-labelledby="menuModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="menuModalLabel">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="Menu.jpeg" alt="Menu" class="img-fluid rounded mb-3" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
     </div>
+    
     <!-- modal konfirmasi dengan QRIS dan WA link -->
     <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -172,7 +228,7 @@
           </div>
           <div class="modal-body text-center">
             <img src="Qris.jpeg" alt="QRIS" class="img-fluid mb-3" />
-             <p class="text-danger">Pastikan harga sudah benar, simpan bukti Pembayaran lalu kirimkan saat whatsapp terbuka</p>
+             <strong><p class="text-danger">Pastikan harga sudah benar, simpan bukti Pembayaran lalu kirimkan saat whatsapp terbuka</p></strong>
             <p>Total bayar: <span id="modalTotal">0</span></p>
           </div>
           <div class="modal-footer">
@@ -223,14 +279,26 @@
     };
 
     function calculateTotal() {
-      const orderText = document.getElementById('orderInput').value.trim();
+      const alertPlaceholder = document.getElementById('alertPlaceholder');
+      if (alertPlaceholder) alertPlaceholder.innerHTML = '';
+      const orderText = document.getElementById('orderInput').value;
       const resultEl = document.getElementById('calcResult');
+
+      if (!orderText || orderText.trim() === '') {
+        resultEl.style.display = 'none';
+        resultEl.textContent = '';
+        return false;
+      }
+
       let total = 0;
-      let lines = orderText ? orderText.split(/\r?\n/) : [];
+      let lines = orderText.split(/\r?\n/);
       let details = [];
+      let hasInvalid = false;
 
       lines.forEach(line => {
-        const parts = line.trim().split(/\s+/);
+        const trimmed = line.trim();
+        if (!trimmed) return; // ignore empty/whitespace-only
+        const parts = trimmed.split(/\s+/);
         if (parts.length >= 3) {
           const code = parts.slice(0, 2).join(' ');
           const qty = parseInt(parts[2], 10) || 0;
@@ -240,22 +308,24 @@
             total += lineTotal;
             details.push(`${code} ${qty} = ${lineTotal.toLocaleString()}`);
           } else {
-            details.push(`${line} (tidak dikenali)`);
+            hasInvalid = true;
+            details.push(`<span class="text-danger">${trimmed} (tidak dikenali)</span>`);
           }
-        } else if (line.length > 0) {
-          details.push(`${line} (format salah)`);
+        } else {
+          hasInvalid = true;
+          details.push(`<span class="text-danger">${trimmed} (format salah)</span>`);
         }
       });
 
       if (details.length === 0) {
         resultEl.textContent = 'Tidak ada pesanan valid.';
       } else {
-        resultEl.textContent = details.join('\n') +
-          '\n------------------------\nTOTAL = ' + total.toLocaleString();
+        resultEl.innerHTML = details.join('<br>') +
+          '<br>------------------------<br>TOTAL = ' + total.toLocaleString();
       }
       resultEl.style.display = 'block';
       document.getElementById('hiddenTotal').value = total.toLocaleString();
-      return total;
+      return hasInvalid;
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -279,8 +349,16 @@
             alertPlaceholder.appendChild(alertDiv);
             return;
           }
-          // ensure total is calculated
-          calculateTotal();
+          // ensure total is calculated and catch invalid codes
+          const hasInvalid = calculateTotal();
+          if (hasInvalid) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger';
+            alertDiv.role = 'alert';
+            alertDiv.textContent = 'Terdapat kode/menu yang salah. Periksa label merah di hasil perhitungan.';
+            alertPlaceholder.appendChild(alertDiv);
+            return;
+          }
           // show total in modal
           const t = document.getElementById('hiddenTotal').value || '0';
           document.getElementById('modalTotal').textContent = t;
@@ -314,6 +392,19 @@
             return;
           }
 
+          // rate limiting: one order per minute
+          const last = localStorage.getItem('lastOrderTime');
+          const nowms = Date.now();
+          if (last && nowms - parseInt(last,10) < 60000) {
+            const remain = Math.ceil((60000 - (nowms - parseInt(last,10)))/1000);
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-warning';
+            alertDiv.textContent = `Tunggu ${remain} detik sebelum pesan lagi.`;
+            alertPlaceholder.appendChild(alertDiv);
+            return;
+          }
+          localStorage.setItem('lastOrderTime', nowms.toString());
+
           const formURL =
             'https://docs.google.com/forms/d/e/1FAIpQLSceaYNjewOa6lWgeab7Zo-pkJ7WUBnox9C8DQ3HX9lh8E5IeQ/formResponse';
 
@@ -335,8 +426,134 @@
         });
       }
     });
-
     // note: form submission is handled by modalSubmit click
   </script>
+
+
+<script>
+    const orderInput = document.getElementById('orderInput');
+    const orderHelp = document.getElementById('orderHelp');
+    const VALID_PREFIX = ['PKT', 'NP', 'EXT'];
+
+    // mapping untuk nama lengkap ke kode
+    const codeAliases = {
+        'PAHA ATAS': 'PA',
+        'PAHA BAWAH': 'PB',
+        'DADA': 'DD',
+        'SAYAP': 'SY',
+        'TELUR DADAR': 'TD',
+        'TAHU TEMPE': 'TT',
+        'TEMPE': 'TP',
+        'TAHU': 'TH',
+        'JUKUT': 'JK',
+        'JAKUT': 'JK',
+        'TERONG': 'TG',
+        'TERONG GORENG': 'TG',
+        'KOL': 'KG',
+        'KOL GORENG': 'KG',
+        'KOBIS': 'KG',
+        'KUBIS': 'KG',
+        'SAMBAL IJO': 'SI',
+        'SAMBAL BAWANG': 'SB',
+        'ATI AMPELA': 'ATI',
+        'KULIT': 'KL',
+        'NON PAKET': 'NP',
+         'PAKET': 'PKT',
+         'EXTRA': 'EXT',
+         'EKSTRA': 'EXT',
+         'EX': 'EXT'
+    };
+
+    function normalizeLine(line) {
+        let normalized = line
+            .toUpperCase()
+            .trim()
+            .replace(/\s+/g, ' ')
+            .replace(/^PAKET/, 'PKT')
+            .replace(/^PAK /, 'PKT ')
+            .replace(/^EX /, 'EXT ')
+            .replace(/^EXTRA/, 'EXT');
+
+        // ganti nama lengkap dengan kode
+        for (const [fullName, code] of Object.entries(codeAliases)) {
+            normalized = normalized.replace(new RegExp(`\\b${fullName}\\b`, 'g'), code);
+        }
+
+        return normalized;
+    }
+
+    function isValidLine(line) {
+        if (!line) return true;
+        const parts = line.split(' ');
+        if (parts.length < 2) return false;
+        if (!VALID_PREFIX.includes(parts[0])) return false;
+        return true;
+    }
+
+    function addDefaultQuantity(line) {
+        const parts = line.split(' ');
+        
+        // jika hanya 2 bagian (PREFIX + KODE), tambah 1
+        if (parts.length === 2) {
+            return `${parts[0]} ${parts[1]} 1`;
+        }
+        
+        // jika 3+ bagian, pastikan bagian terakhir adalah angka valid
+        if (parts.length >= 3) {
+            const lastPart = parts[parts.length - 1];
+            if (!isNaN(lastPart) && Number(lastPart) > 0) {
+                return line;
+            }
+            // jika bagian terakhir bukan angka, tambah 1
+            return `${line} 1`;
+        }
+        
+        return line;
+    }
+
+    function validateAndFormat() {
+        const lines = orderInput.value.split('\n');
+        let valid = true;
+
+        let normalized = lines.map(line => {
+            const clean = normalizeLine(line);
+            if (!isValidLine(clean)) {
+                valid = false;
+                return clean;
+            }
+            // tambah default quantity jika belum ada
+            return addDefaultQuantity(clean);
+        });
+
+        orderInput.value = normalized.join('\n');
+
+        if (!valid) {
+            orderInput.classList.add('is-invalid');
+            orderHelp.classList.replace('text-muted', 'text-danger');
+            orderHelp.innerHTML =
+                '❌ Format salah. Contoh benar: <strong>PKT PA 1</strong> atau <strong>PKT Paha Atas</strong>';
+        } else {
+            orderInput.classList.remove('is-invalid');
+            orderHelp.classList.replace('text-danger', 'text-muted');
+            orderHelp.innerHTML =
+                'Format: <strong>PKT/NP/EXT</strong> + <strong>KODE</strong> + <strong>JUMLAH</strong> (angka otomatis 1 jika kosong)';
+        }
+    }
+
+    // saat ENTER (baris selesai)
+    orderInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            setTimeout(validateAndFormat, 0);
+        }
+    });
+
+    // saat user klik keluar dari textarea
+    orderInput.addEventListener('blur', validateAndFormat);
+</script>
+
+
+
+
+
 </body>
 </html>
